@@ -1,0 +1,511 @@
+package com.travelgirls.android.Application.Views.Logon
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
+import com.travelgirls.android.Application.Shared.Address.AddressCascadeFields
+import com.travelgirls.android.Application.Shared.Address.AddressCascadeState
+import com.travelgirls.android.Application.Views.Shared.LogonPublicFieldLabel
+import com.travelgirls.android.Application.Views.Shared.LogonPublicPageTitle
+import com.travelgirls.android.Application.Views.Shared.LogonPublicRegisterLegalFooter
+import com.travelgirls.android.Application.Views.Shared.LogonPublicScaffold
+import com.travelgirls.android.Application.Views.Shared.LogonPublicTextField
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButton
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButtonSize
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButtonVariant
+import com.travelgirls.android.Application.wwwroot.DesignTokens.BBSpacing
+import com.travelgirls.android.Application.wwwroot.Theme.BbTheme
+
+@Composable
+fun RegisterStartScreen(
+    verifiedEmail: String = "",
+    addressCascadeState: AddressCascadeState =
+        AddressCascadeState(),
+    isRegisterLoading: Boolean = false,
+    registerErrorMessage: String? = null,
+    onCountrySelected: (countryId: Int) -> Unit = {},
+    onCountryStateSelected: (countryStateId: Int) -> Unit = {},
+    onCountryDepartmentSelected: (countryDepartmentId: Int?) -> Unit = {},
+    onCitySelected: (cityId: Int) -> Unit = {},
+    onDistrictSelected: (districtId: Int?) -> Unit = {},
+    onContinueClick: (registerStartForm: RegisterStartForm) -> Unit = {},
+    onBackToLogonClick: () -> Unit = {},
+    onLanguageClick: () -> Unit = {}
+) {
+    var name by
+    remember {
+        mutableStateOf("")
+    }
+
+    var surname by
+    remember {
+        mutableStateOf("")
+    }
+
+    var password by
+    remember {
+        mutableStateOf("")
+    }
+
+    var passwordAgain by
+    remember {
+        mutableStateOf("")
+    }
+
+    val selection =
+        addressCascadeState.Selection
+
+    val isFormReady =
+        name.isNotBlank() &&
+                surname.isNotBlank() &&
+                verifiedEmail.isNotBlank() &&
+                addressCascadeState.IsValid &&
+                password.length >= 8 &&
+                passwordAgain.isNotBlank() &&
+                password == passwordAgain &&
+                !isRegisterLoading
+
+    LogonPublicScaffold(
+        onLanguageSelected = {
+            onLanguageClick()
+        },
+        footer = {
+            LogonPublicRegisterLegalFooter()
+        }
+    ) {
+        LogonPublicPageTitle(
+            eyebrow =
+                "Üyelik Tamamlama",
+            title =
+                "Kayıt Ol",
+            description =
+                "Travelgirls hesabınızı oluşturmak için bilgilerinizi tamamlayın."
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space8
+                )
+        )
+
+        LogonPublicFieldLabel(
+            text =
+                "Ad"
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space2
+                )
+        )
+
+        LogonPublicTextField(
+            value =
+                name,
+            onValueChange = {
+                name =
+                    it
+            },
+            placeholder =
+                "Adınız"
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space4
+                )
+        )
+
+        LogonPublicFieldLabel(
+            text =
+                "Soyad"
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space2
+                )
+        )
+
+        LogonPublicTextField(
+            value =
+                surname,
+            onValueChange = {
+                surname =
+                    it
+            },
+            placeholder =
+                "Soyadınız"
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space4
+                )
+        )
+
+        LogonPublicFieldLabel(
+            text =
+                "E-posta"
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space2
+                )
+        )
+
+        LogonPublicTextField(
+            value =
+                verifiedEmail,
+            onValueChange = {
+            },
+            placeholder =
+                "Doğrulanmış e-posta adresiniz",
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType =
+                        KeyboardType.Email
+                )
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space6
+                )
+        )
+
+        Text(
+            text =
+                "Konum Bilgileri",
+            style =
+                MaterialTheme.typography.titleMedium,
+            fontWeight =
+                FontWeight.Bold,
+            color =
+                MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space2
+                )
+        )
+
+        Text(
+            text =
+                "Ülke ve şehir bilgileri platform deneyiminizi hazırlamak için kullanılır.",
+            style =
+                MaterialTheme.typography.bodySmall,
+            color =
+                MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space4
+                )
+        )
+
+        AddressCascadeFields(
+            state =
+                addressCascadeState,
+            onCountrySelected =
+                onCountrySelected,
+            onCountryStateSelected =
+                onCountryStateSelected,
+            onCountryDepartmentSelected =
+                onCountryDepartmentSelected,
+            onCitySelected =
+                onCitySelected,
+            onDistrictSelected =
+                onDistrictSelected,
+            enabled =
+                !isRegisterLoading
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space6
+                )
+        )
+
+        Text(
+            text =
+                "Güvenlik",
+            style =
+                MaterialTheme.typography.titleMedium,
+            fontWeight =
+                FontWeight.Bold,
+            color =
+                MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space4
+                )
+        )
+
+        LogonPublicFieldLabel(
+            text =
+                "Şifre"
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space2
+                )
+        )
+
+        LogonPublicTextField(
+            value =
+                password,
+            onValueChange = {
+                password =
+                    it
+            },
+            placeholder =
+                "En az 8 karakter",
+            visualTransformation =
+                PasswordVisualTransformation(),
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType =
+                        KeyboardType.Password
+                )
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space4
+                )
+        )
+
+        LogonPublicFieldLabel(
+            text =
+                "Şifre Tekrar"
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space2
+                )
+        )
+
+        LogonPublicTextField(
+            value =
+                passwordAgain,
+            onValueChange = {
+                passwordAgain =
+                    it
+            },
+            placeholder =
+                "Şifrenizi tekrar girin",
+            visualTransformation =
+                PasswordVisualTransformation(),
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType =
+                        KeyboardType.Password
+                )
+        )
+
+        if (
+            passwordAgain.isNotBlank() &&
+            password != passwordAgain
+        ) {
+            Spacer(
+                modifier =
+                    Modifier.height(
+                        BBSpacing.Space2
+                    )
+            )
+
+            Text(
+                text =
+                    "Şifreler birbiriyle eşleşmiyor.",
+                style =
+                    MaterialTheme.typography.bodySmall,
+                color =
+                    MaterialTheme.colorScheme.error
+            )
+        }
+
+        if (!registerErrorMessage.isNullOrBlank()) {
+            Spacer(
+                modifier =
+                    Modifier.height(
+                        BBSpacing.Space3
+                    )
+            )
+
+            Text(
+                text =
+                    registerErrorMessage,
+                style =
+                    MaterialTheme.typography.bodySmall,
+                color =
+                    MaterialTheme.colorScheme.error
+            )
+        }
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space7
+                )
+        )
+
+        BbButton(
+            modifier =
+                Modifier.fillMaxWidth(),
+            text =
+                when {
+                    isRegisterLoading ->
+                        "Hesap oluşturuluyor..."
+
+                    isFormReady ->
+                        "Hesap Oluştur"
+
+                    else ->
+                        "Bilgileri Tamamlayın"
+                },
+            onClick = {
+                if (!isFormReady) {
+                    return@BbButton
+                }
+
+                onContinueClick(
+                    RegisterStartForm(
+                        Name =
+                            name.trim(),
+                        Surname =
+                            surname.trim(),
+                        Email =
+                            verifiedEmail.trim(),
+                        CountryId =
+                            selection.CountryId,
+                        CountryStateId =
+                            selection.CountryStateId,
+                        CountryDepartmentId =
+                            selection.CountryDepartmentId,
+                        CityId =
+                            selection.CityId,
+                        DistrictId =
+                            selection.DistrictId,
+                        Password =
+                            password,
+                        PasswordAgain =
+                            passwordAgain
+                    )
+                )
+            },
+            variant =
+                BbButtonVariant.Primary,
+            size =
+                BbButtonSize.Large
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space5
+                )
+        )
+
+        Row(
+            modifier =
+                Modifier.fillMaxWidth(),
+            horizontalArrangement =
+                Arrangement.Center,
+            verticalAlignment =
+                Alignment.CenterVertically
+        ) {
+            Text(
+                text =
+                    "Zaten hesabınız var mı?",
+                style =
+                    MaterialTheme.typography.bodySmall,
+                color =
+                    MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            TextButton(
+                onClick =
+                    onBackToLogonClick,
+                enabled =
+                    !isRegisterLoading
+            ) {
+                Text(
+                    text =
+                        "Giriş Yap",
+                    style =
+                        MaterialTheme.typography.labelLarge,
+                    fontWeight =
+                        FontWeight.Bold,
+                    color =
+                        MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+data class RegisterStartForm(
+    val Name: String,
+    val Surname: String,
+    val Email: String,
+    val CountryId: Int,
+    val CountryStateId: Int,
+    val CountryDepartmentId: Int?,
+    val CityId: Int,
+    val DistrictId: Int?,
+    val Password: String,
+    val PasswordAgain: String
+)
+
+@Preview(
+    showBackground =
+        true
+)
+@Composable
+private fun RegisterStartScreenPreview() {
+    BbTheme {
+        RegisterStartScreen(
+            verifiedEmail =
+                "test@travelgirls.com"
+        )
+    }
+}

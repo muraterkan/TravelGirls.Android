@@ -1,0 +1,38 @@
+package com.travelgirls.android.businesslayer.Core.Repository
+
+import com.travelgirls.android.businesslayer.Core.DTO.B2BProductDataDTO
+import com.travelgirls.android.businesslayer.Core.DTO.WholesaleProductDTO
+import com.travelgirls.android.businesslayer.Core.DTO.WholesaleProductRelatedDTO
+import com.travelgirls.android.businesslayer.Core.Interface.IWholesaleProductRepository
+import com.travelgirls.android.businesslayer.Core.Network.ApiClient
+import com.travelgirls.android.businesslayer.Core.Network.ApiRoutes
+import com.travelgirls.android.businesslayer.Core.Util.Result
+
+class WholesaleProductRepository(
+    private val apiClient: ApiClient = ApiClient
+) : IWholesaleProductRepository {
+
+    override suspend fun GetProductDataAsync(languageId: Int, productCategoryId: Int, page: Int, pageSize: Int, sortOrder: String, brandIds: String): Result<B2BProductDataDTO> {
+        return apiClient.GetAsync(
+            baseUrl = ApiRoutes.B2B_PRODUCT_BASE_URL,
+            method = "GetProductDataAsync",
+            query = "languageId=$languageId&productCategoryId=$productCategoryId&page=$page&pageSize=$pageSize&sortOrder=$sortOrder&brandIds=$brandIds"
+        )
+    }
+
+    override suspend fun GetProductByIdExtendedAsync(languageId: Int, wholesaleProductId: Int): Result<WholesaleProductDTO?> {
+        return apiClient.GetAsync(
+            baseUrl = ApiRoutes.B2B_PRODUCT_BASE_URL,
+            method = "GetProductByIdExtendedAsync",
+            query = "languageId=$languageId&wholesaleProductId=$wholesaleProductId"
+        )
+    }
+
+    override suspend fun GetProductRelatedsAsync(languageId: Int, wholesaleProductId: Int, count: Int): Result<List<WholesaleProductRelatedDTO>> {
+        return apiClient.GetAsync(
+            baseUrl = ApiRoutes.B2B_PRODUCT_BASE_URL,
+            method = "GetProductRelatedsAsync",
+            query = "languageId=$languageId&wholesaleProductId=$wholesaleProductId&count=$count"
+        )
+    }
+}

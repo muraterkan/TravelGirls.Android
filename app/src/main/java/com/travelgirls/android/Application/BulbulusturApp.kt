@@ -1,0 +1,893 @@
+package com.travelgirls.android.Application
+
+import android.net.Uri
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.travelgirls.android.Application.Areas.b2b.Controllers.HomeController as WholesaleHomeController
+import com.travelgirls.android.Application.Areas.b2b.Controllers.ProductController as WholesaleProductController
+import com.travelgirls.android.Application.Areas.b2b.Controllers.RfqController
+import com.travelgirls.android.Application.Areas.b2b.Controllers.WholesaleBuyerRequestController
+import com.travelgirls.android.Application.Areas.b2c.Controllers.BasketController
+import com.travelgirls.android.Application.Areas.b2c.Controllers.CampaignController
+import com.travelgirls.android.Application.Areas.b2c.Controllers.DealsOfTheDayController
+import com.travelgirls.android.Application.Areas.b2c.Controllers.HomeController as RetailHomeController
+import com.travelgirls.android.Application.Areas.b2c.Controllers.ProductController as RetailProductController
+import com.travelgirls.android.Application.Areas.b2c.Controllers.ProductQuestionController
+import com.travelgirls.android.Application.Areas.b2c.Controllers.ProductReviewController
+import com.travelgirls.android.Application.Areas.b2c.Controllers.StoreController
+import com.travelgirls.android.Application.Controllers.AccountController
+import com.travelgirls.android.Application.Controllers.LogonController
+import com.travelgirls.android.Application.Controllers.MessageController
+import com.travelgirls.android.Application.Controllers.ProfileController
+import com.travelgirls.android.Application.Controllers.SettingsController
+import com.travelgirls.android.Application.Datastore.UserPreferenceDataStore
+import com.travelgirls.android.Application.Localization.BBLocalizationProvider
+import com.travelgirls.android.Application.Localization.LocalizationManager
+import com.travelgirls.android.Application.Navigation.TravelgirlsNavigator
+import com.travelgirls.android.Application.Navigation.Graph.accountGraph
+import com.travelgirls.android.Application.Navigation.Graph.companyGraph
+import com.travelgirls.android.Application.Navigation.Graph.logonGraph
+import com.travelgirls.android.Application.Navigation.Graph.messageGraph
+import com.travelgirls.android.Application.Navigation.Graph.orderGraph
+import com.travelgirls.android.Application.Navigation.Graph.profileGraph
+import com.travelgirls.android.Application.Navigation.Graph.retailGraph
+import com.travelgirls.android.Application.Navigation.Graph.settingsGraph
+import com.travelgirls.android.Application.Navigation.Graph.splashGraph
+import com.travelgirls.android.Application.Navigation.Graph.wholesaleGraph
+import com.travelgirls.android.Application.Navigation.Routes.LogonRoutes
+import com.travelgirls.android.Application.Navigation.Routes.SplashRoutes
+import com.travelgirls.android.Application.Session.UserSessionManager
+import com.travelgirls.android.Application.Session.UserSessionState
+import com.travelgirls.android.Application.Shared.Address.AddressCascadeController
+import com.travelgirls.android.Application.Views.Shared.Components.BuyerModeSheet
+import com.travelgirls.android.Application.wwwroot.Theme.BbTheme
+import com.travelgirls.android.businesslayer.Core.Enums.EBuyerMode
+import com.travelgirls.android.businesslayer.Core.Repository.AddressCityRepository
+import com.travelgirls.android.businesslayer.Core.Repository.AddressCountryDepartmentRepository
+import com.travelgirls.android.businesslayer.Core.Repository.AddressCountryRepository
+import com.travelgirls.android.businesslayer.Core.Repository.AddressCountryStateRepository
+import com.travelgirls.android.businesslayer.Core.Repository.AddressDistrictRepository
+import com.travelgirls.android.businesslayer.Core.Repository.AdvertSponsoredRepository
+import com.travelgirls.android.businesslayer.Core.Repository.AuthenticationRepository
+import com.travelgirls.android.businesslayer.Core.Repository.BasketRepository
+import com.travelgirls.android.businesslayer.Core.Repository.BuyerRequestRepository
+import com.travelgirls.android.businesslayer.Core.Repository.CampaignRepository
+import com.travelgirls.android.businesslayer.Core.Repository.CompanyRepository
+import com.travelgirls.android.businesslayer.Core.Repository.DealsOfTheDayRepository
+import com.travelgirls.android.businesslayer.Core.Repository.LocalizationRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberAddressRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberAgreementRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberAlarmListRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberBankAccountRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberCouponRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberFollowedCompanyRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberFollowedStoreRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberLoginActivityRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberPhoneRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberPreferenceRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberSubscriptionRepository
+import com.travelgirls.android.businesslayer.Core.Repository.MemberTempRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductBrandSectionRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductBrowsingHistoryRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductCategoryRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductComplaintRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductCustomerQuestionRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductFavoriteRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductHomepageSpecialContentRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductLowPriceReportRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductVariantPictureRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ProductVariantRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ReturnRequestRepository
+import com.travelgirls.android.businesslayer.Core.Repository.ReviewRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SendedOfferRepository
+import com.travelgirls.android.businesslayer.Core.Repository.StatusRepository
+import com.travelgirls.android.businesslayer.Core.Repository.StoreRepository
+import com.travelgirls.android.businesslayer.Core.Repository.StoreRequestRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SystemDescColorRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SystemDescCurrencyRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SystemDescGenderRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SystemDescLanguageRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SystemDescMaterialTypeRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SystemDescPaymentTermRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SystemDescTradeTermRepository
+import com.travelgirls.android.businesslayer.Core.Repository.SystemDescUnitRepository
+import com.travelgirls.android.businesslayer.Core.Repository.WholesaleBuyerCustomizeRequestRepository
+import com.travelgirls.android.businesslayer.Core.Repository.WholesaleBuyerLastPriceRequestRepository
+import com.travelgirls.android.businesslayer.Core.Repository.WholesaleBuyerSampleRequestRepository
+import com.travelgirls.android.businesslayer.Core.Repository.WholesaleFavoriteRepository
+import com.travelgirls.android.businesslayer.Core.Repository.WholesaleHomepageFeaturedProductRepository
+import com.travelgirls.android.businesslayer.Core.Repository.WholesaleHomepageSpecialContentRepository
+import com.travelgirls.android.businesslayer.Core.Repository.WholesaleMessageRepository
+import com.travelgirls.android.businesslayer.Core.Repository.WholesaleProductRepository
+import com.travelgirls.android.businesslayer.Core.Security.SecureTokenStore
+import com.travelgirls.android.businesslayer.Core.Util.Execute.ExecuteService
+
+@Composable
+fun TravelgirlsApp(
+    appLinkUrl: String? = null,
+    onAppLinkConsumed: () -> Unit = {}
+) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    val userPreferenceDataStore = remember(context) {
+        UserPreferenceDataStore(context = context.applicationContext)
+    }
+
+    val secureTokenStore = remember(context) {
+        SecureTokenStore(context = context.applicationContext)
+    }
+
+    val userSessionManager = remember(userPreferenceDataStore, secureTokenStore, coroutineScope) {
+        UserSessionManager(
+            userPreferenceDataStore = userPreferenceDataStore,
+            secureTokenStore = secureTokenStore,
+            coroutineScope = coroutineScope
+        )
+    }
+
+    val localizationRepository = remember {
+        LocalizationRepository()
+    }
+
+    val localizationManager = remember(localizationRepository, coroutineScope) {
+        LocalizationManager(
+            localizationRepository = localizationRepository,
+            coroutineScope = coroutineScope
+        )
+    }
+
+    val sessionState by userSessionManager.State.collectAsState()
+    val localizationState by localizationManager.State.collectAsState()
+
+    LaunchedEffect(sessionState.IsInitialized, sessionState.Language) {
+        if (sessionState.IsInitialized) {
+            localizationManager.Load(language = sessionState.Language)
+        }
+    }
+
+    BbTheme(
+        themeMode = sessionState.ThemeMode
+    ) {
+        BBLocalizationProvider(
+            state = localizationState
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                if (
+                    sessionState.IsInitialized &&
+                    localizationState.IsInitialized &&
+                    !sessionState.IsAuthenticationInitializing
+                ) {
+                    TravelgirlsApplicationContent(
+                        sessionState = sessionState,
+                        userSessionManager = userSessionManager,
+                        appLinkUrl = appLinkUrl,
+                        onAppLinkConsumed = onAppLinkConsumed
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TravelgirlsApplicationContent(
+    sessionState: UserSessionState,
+    userSessionManager: UserSessionManager,
+    appLinkUrl: String?,
+    onAppLinkConsumed: () -> Unit
+) {
+    val navController = rememberNavController()
+
+    var showBuyerModeSheet by remember {
+        mutableStateOf(false)
+    }
+
+    val executeService = remember {
+        ExecuteService()
+    }
+
+    val systemDescUnitRepository = remember {
+        SystemDescUnitRepository()
+    }
+
+    val systemDescGenderRepository = remember {
+        SystemDescGenderRepository()
+    }
+
+    val systemDescColorRepository = remember {
+        SystemDescColorRepository()
+    }
+
+    val systemDescMaterialTypeRepository = remember {
+        SystemDescMaterialTypeRepository()
+    }
+
+    val systemDescPaymentTermRepository = remember {
+        SystemDescPaymentTermRepository()
+    }
+
+    val systemDescTradeTermRepository = remember {
+        SystemDescTradeTermRepository()
+    }
+
+    val authenticationRepository = remember {
+        AuthenticationRepository()
+    }
+
+    val memberSubscriptionRepository = remember {
+        MemberSubscriptionRepository()
+    }
+
+    val companyRepository = remember {
+        CompanyRepository()
+    }
+
+    val memberTempRepository = remember {
+        MemberTempRepository()
+    }
+
+    val systemDescLanguageRepository = remember {
+        SystemDescLanguageRepository()
+    }
+
+    val systemDescCurrencyRepository = remember {
+        SystemDescCurrencyRepository()
+    }
+
+    val addressCountryRepository = remember {
+        AddressCountryRepository()
+    }
+
+    val addressCityRepository = remember {
+        AddressCityRepository()
+    }
+
+    val addressCountryStateRepository = remember {
+        AddressCountryStateRepository()
+    }
+
+    val addressCountryDepartmentRepository = remember {
+        AddressCountryDepartmentRepository()
+    }
+
+    val addressDistrictRepository = remember {
+        AddressDistrictRepository()
+    }
+
+    val memberRepository = remember {
+        MemberRepository()
+    }
+
+    val memberPreferenceRepository = remember {
+        MemberPreferenceRepository()
+    }
+
+    val buyerRequestRepository = remember {
+        BuyerRequestRepository()
+    }
+
+    val wholesaleBuyerLastPriceRequestRepository = remember {
+        WholesaleBuyerLastPriceRequestRepository()
+    }
+
+    val wholesaleBuyerSampleRequestRepository = remember {
+        WholesaleBuyerSampleRequestRepository()
+    }
+
+    val wholesaleBuyerCustomizeRequestRepository = remember {
+        WholesaleBuyerCustomizeRequestRepository()
+    }
+
+    val sendedOfferRepository = remember {
+        SendedOfferRepository()
+    }
+
+    val memberAddressRepository = remember {
+        MemberAddressRepository()
+    }
+
+    val memberBankAccountRepository = remember {
+        MemberBankAccountRepository()
+    }
+
+    val memberAlarmListRepository = remember {
+        MemberAlarmListRepository()
+    }
+
+    val memberFollowedCompanyRepository = remember {
+        MemberFollowedCompanyRepository()
+    }
+
+    val memberFollowedStoreRepository = remember {
+        MemberFollowedStoreRepository()
+    }
+
+    val storeRepository = remember {
+        StoreRepository()
+    }
+
+    val storeController = remember(storeRepository) {
+        StoreController(storeRepository = storeRepository)
+    }
+
+    val memberAgreementRepository = remember {
+        MemberAgreementRepository()
+    }
+
+    val memberLoginActivityRepository = remember {
+        MemberLoginActivityRepository()
+    }
+
+    val memberCouponRepository = remember {
+        MemberCouponRepository()
+    }
+
+    val productFavoriteRepository = remember {
+        ProductFavoriteRepository()
+    }
+
+    val wholesaleFavoriteRepository = remember {
+        WholesaleFavoriteRepository()
+    }
+
+    val memberPhoneRepository = remember {
+        MemberPhoneRepository()
+    }
+
+    val productRepository = remember {
+        ProductRepository()
+    }
+
+    val productVariantRepository = remember {
+        ProductVariantRepository()
+    }
+
+    val productVariantPictureRepository = remember {
+        ProductVariantPictureRepository()
+    }
+
+    val advertSponsoredRepository = remember {
+        AdvertSponsoredRepository()
+    }
+
+    val statusRepository = remember {
+        StatusRepository()
+    }
+
+    val productBrandSectionRepository = remember {
+        ProductBrandSectionRepository()
+    }
+
+    val productBrowsingHistoryRepository = remember {
+        ProductBrowsingHistoryRepository()
+    }
+
+    val productCategoryRepository = remember {
+        ProductCategoryRepository()
+    }
+
+    val storeRequestRepository = remember {
+        StoreRequestRepository()
+    }
+
+    val campaignRepository = remember {
+        CampaignRepository()
+    }
+
+    val campaignController = remember(campaignRepository) {
+        CampaignController(campaignRepository = campaignRepository)
+    }
+
+    val productHomepageSpecialContentRepository = remember {
+        ProductHomepageSpecialContentRepository()
+    }
+
+    val dealsOfTheDayRepository = remember {
+        DealsOfTheDayRepository()
+    }
+
+    val dealsOfTheDayController = remember(dealsOfTheDayRepository) {
+        DealsOfTheDayController(dealsOfTheDayRepository = dealsOfTheDayRepository)
+    }
+
+    val retailHomeController = remember(
+        campaignRepository,
+        dealsOfTheDayRepository,
+        productHomepageSpecialContentRepository
+    ) {
+        RetailHomeController(
+            campaignRepository = campaignRepository,
+            dealsOfTheDayRepository = dealsOfTheDayRepository,
+            productHomepageSpecialContentRepository = productHomepageSpecialContentRepository
+        )
+    }
+
+    val productComplaintRepository = remember {
+        ProductComplaintRepository()
+    }
+
+    val productLowPriceReportRepository = remember {
+        ProductLowPriceReportRepository()
+    }
+
+    val productController = remember(
+        executeService,
+        productRepository,
+        productVariantRepository,
+        productVariantPictureRepository,
+        advertSponsoredRepository,
+        productBrandSectionRepository,
+        productBrowsingHistoryRepository,
+        productCategoryRepository,
+        productComplaintRepository,
+        productLowPriceReportRepository
+    ) {
+        RetailProductController(
+            executeService = executeService,
+            productRepository = productRepository,
+            productVariantRepository = productVariantRepository,
+            productVariantPictureRepository = productVariantPictureRepository,
+            advertSponsoredRepository = advertSponsoredRepository,
+            productBrandSectionRepository = productBrandSectionRepository,
+            productBrowsingHistoryRepository = productBrowsingHistoryRepository,
+            productCategoryRepository = productCategoryRepository,
+            productComplaintRepository = productComplaintRepository,
+            productLowPriceReportRepository = productLowPriceReportRepository
+        )
+    }
+
+    val wholesaleProductRepository = remember {
+        WholesaleProductRepository()
+    }
+
+    val wholesaleProductController = remember(
+        executeService,
+        wholesaleProductRepository,
+        productCategoryRepository
+    ) {
+        WholesaleProductController(
+            executeService = executeService,
+            wholesaleProductRepository = wholesaleProductRepository,
+            productCategoryRepository = productCategoryRepository
+        )
+    }
+
+    val wholesaleHomepageFeaturedProductRepository = remember {
+        WholesaleHomepageFeaturedProductRepository()
+    }
+
+    val wholesaleHomepageSpecialContentRepository = remember {
+        WholesaleHomepageSpecialContentRepository()
+    }
+
+    val wholesaleHomeController = remember(
+        wholesaleHomepageFeaturedProductRepository,
+        wholesaleHomepageSpecialContentRepository
+    ) {
+        WholesaleHomeController(
+            wholesaleHomepageFeaturedProductRepository = wholesaleHomepageFeaturedProductRepository,
+            wholesaleHomepageSpecialContentRepository = wholesaleHomepageSpecialContentRepository
+        )
+    }
+
+    val returnRequestRepository = remember {
+        ReturnRequestRepository()
+    }
+
+    val reviewRepository = remember {
+        ReviewRepository()
+    }
+
+    val productReviewController = remember(
+        executeService,
+        reviewRepository
+    ) {
+        ProductReviewController(
+            executeService = executeService,
+            reviewRepository = reviewRepository
+        )
+    }
+
+    val productCustomerQuestionRepository = remember {
+        ProductCustomerQuestionRepository()
+    }
+
+    val productQuestionController = remember(
+        executeService,
+        productCustomerQuestionRepository
+    ) {
+        ProductQuestionController(
+            executeService = executeService,
+            productCustomerQuestionRepository = productCustomerQuestionRepository
+        )
+    }
+
+    val basketRepository = remember {
+        BasketRepository()
+    }
+
+    val basketController = remember(
+        executeService,
+        basketRepository
+    ) {
+        BasketController(
+            executeService = executeService,
+            basketRepository = basketRepository
+        )
+    }
+
+    val wholesaleMessageRepository = remember {
+        WholesaleMessageRepository()
+    }
+
+    val messageController = remember(
+        executeService,
+        wholesaleMessageRepository
+    ) {
+        MessageController(
+            executeService = executeService,
+            wholesaleMessageRepository = wholesaleMessageRepository
+        )
+    }
+
+    val addressCascadeController = remember(
+        executeService,
+        addressCountryRepository,
+        addressCountryStateRepository,
+        addressCountryDepartmentRepository,
+        addressCityRepository,
+        addressDistrictRepository
+    ) {
+        AddressCascadeController(
+            executeService = executeService,
+            addressCountryRepository = addressCountryRepository,
+            addressCountryStateRepository = addressCountryStateRepository,
+            addressCountryDepartmentRepository = addressCountryDepartmentRepository,
+            addressCityRepository = addressCityRepository,
+            addressDistrictRepository = addressDistrictRepository
+        )
+    }
+
+    val logonController = remember(
+        executeService,
+        authenticationRepository,
+        memberTempRepository,
+        memberRepository,
+        userSessionManager
+    ) {
+        LogonController(
+            executeService = executeService,
+            authenticationRepository = authenticationRepository,
+            memberTempRepository = memberTempRepository,
+            memberRepository = memberRepository,
+            userSessionManager = userSessionManager
+        )
+    }
+
+    val wholesaleBuyerRequestController = remember(
+        executeService,
+        wholesaleBuyerLastPriceRequestRepository,
+        wholesaleBuyerSampleRequestRepository,
+        wholesaleBuyerCustomizeRequestRepository
+    ) {
+        WholesaleBuyerRequestController(
+            executeService = executeService,
+            lastPriceRequestRepository = wholesaleBuyerLastPriceRequestRepository,
+            sampleRequestRepository = wholesaleBuyerSampleRequestRepository,
+            customizeRequestRepository = wholesaleBuyerCustomizeRequestRepository
+        )
+    }
+
+    val profileController = remember(
+        executeService,
+        memberRepository,
+        systemDescGenderRepository
+    ) {
+        ProfileController(
+            executeService = executeService,
+            memberRepository = memberRepository,
+            systemDescGenderRepository = systemDescGenderRepository
+        )
+    }
+
+    val accountController = remember(
+        executeService,
+        systemDescGenderRepository,
+        memberRepository,
+        memberAddressRepository,
+        memberBankAccountRepository,
+        memberAlarmListRepository,
+        memberFollowedCompanyRepository,
+        memberFollowedStoreRepository,
+        memberAgreementRepository,
+        memberLoginActivityRepository,
+        memberCouponRepository,
+        returnRequestRepository,
+        reviewRepository,
+        productFavoriteRepository,
+        wholesaleFavoriteRepository,
+        memberPhoneRepository,
+        productCustomerQuestionRepository,
+        memberSubscriptionRepository,
+        companyRepository,
+        storeRequestRepository
+    ) {
+        AccountController(
+            executeService = executeService,
+            memberRepository = memberRepository,
+            memberAddressRepository = memberAddressRepository,
+            memberBankAccountRepository = memberBankAccountRepository,
+            memberAlarmListRepository = memberAlarmListRepository,
+            memberFollowedCompanyRepository = memberFollowedCompanyRepository,
+            memberFollowedStoreRepository = memberFollowedStoreRepository,
+            memberAgreementRepository = memberAgreementRepository,
+            memberLoginActivityRepository = memberLoginActivityRepository,
+            memberPreferenceRepository = memberPreferenceRepository,
+            memberCouponRepository = memberCouponRepository,
+            returnRequestRepository = returnRequestRepository,
+            reviewRepository = reviewRepository,
+            productFavoriteRepository = productFavoriteRepository,
+            wholesaleFavoriteRepository = wholesaleFavoriteRepository,
+            memberPhoneRepository = memberPhoneRepository,
+            productCustomerQuestionRepository = productCustomerQuestionRepository,
+            memberSubscriptionRepository = memberSubscriptionRepository,
+            companyRepository = companyRepository,
+            storeRequestRepository = storeRequestRepository
+        )
+    }
+
+    val assignedToSellerRepository = remember {
+        com.travelgirls.android.businesslayer.Core.Repository.AssignedToSellerRepository()
+    }
+
+    val rfqController = remember(
+        executeService,
+        buyerRequestRepository,
+        assignedToSellerRepository,
+        sendedOfferRepository,
+        productCategoryRepository,
+        systemDescUnitRepository,
+        systemDescCurrencyRepository,
+        systemDescColorRepository,
+        systemDescMaterialTypeRepository,
+        systemDescPaymentTermRepository,
+        systemDescTradeTermRepository
+    ) {
+        RfqController(
+            executeService = executeService,
+            buyerRequestRepository = buyerRequestRepository,
+            assignedToSellerRepository = assignedToSellerRepository,
+            sendedOfferRepository = sendedOfferRepository,
+            productCategoryRepository = productCategoryRepository,
+            systemDescUnitRepository = systemDescUnitRepository,
+            systemDescCurrencyRepository = systemDescCurrencyRepository,
+            systemDescColorRepository = systemDescColorRepository,
+            systemDescMaterialTypeRepository = systemDescMaterialTypeRepository,
+            systemDescPaymentTermRepository = systemDescPaymentTermRepository,
+            systemDescTradeTermRepository = systemDescTradeTermRepository
+        )
+    }
+
+    val settingsController = remember(
+        executeService,
+        systemDescLanguageRepository,
+        addressCountryRepository,
+        systemDescCurrencyRepository
+    ) {
+        SettingsController(
+            executeService = executeService,
+            systemDescLanguageRepository = systemDescLanguageRepository,
+            addressCountryRepository = addressCountryRepository,
+            systemDescCurrencyRepository = systemDescCurrencyRepository,
+            statusRepository = statusRepository
+        )
+    }
+
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = currentBackStackEntry?.destination?.route
+
+    val currentBuyerMode = when {
+        currentRoute?.startsWith("wholesale/") == true -> EBuyerMode.Wholesale
+        else -> EBuyerMode.Retail
+    }
+
+    val appNavigator = remember(navController) {
+        TravelgirlsNavigator(
+            navController = navController,
+            openBuyerModeSheet = {
+                showBuyerModeSheet = true
+            },
+            closeBuyerModeSheet = {
+                showBuyerModeSheet = false
+            }
+        )
+    }
+
+    LaunchedEffect(appLinkUrl) {
+        val incomingUrl = appLinkUrl ?: return@LaunchedEffect
+
+        val uri = runCatching {
+            Uri.parse(incomingUrl)
+        }.getOrNull()
+
+        val isSupportedAppLink = uri?.scheme.equals("https", ignoreCase = true) &&
+                uri?.host.equals("www.travelgirls.com", ignoreCase = true)
+
+        if (!isSupportedAppLink) {
+            onAppLinkConsumed()
+            return@LaunchedEffect
+        }
+
+        val activationCode = uri
+            ?.getQueryParameter("uuid")
+            ?.trim()
+            .orEmpty()
+
+        if (activationCode.isBlank()) {
+            navController.navigate(LogonRoutes.Expired) {
+                launchSingleTop = true
+            }
+
+            onAppLinkConsumed()
+            return@LaunchedEffect
+        }
+
+        when (uri?.path?.lowercase()) {
+            "/logon/register" -> {
+                navController.navigate(
+                    LogonRoutes.CreateRegisterActivationRoute(
+                        activationCode = activationCode
+                    )
+                ) {
+                    launchSingleTop = true
+                }
+            }
+
+            "/logon/setnewpassword" -> {
+                navController.navigate(
+                    LogonRoutes.CreateSetNewPasswordRoute(
+                        activationCode = activationCode
+                    )
+                ) {
+                    launchSingleTop = true
+                }
+            }
+
+            else -> {
+                onAppLinkConsumed()
+                return@LaunchedEffect
+            }
+        }
+
+        onAppLinkConsumed()
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = SplashRoutes.ModeSelection
+    ) {
+        splashGraph(
+            navigator = appNavigator,
+            sessionState = sessionState,
+            settingsController = settingsController,
+            userSessionManager = userSessionManager
+        )
+
+        logonGraph(
+            navController = navController,
+            sessionState = sessionState,
+            logonController = logonController,
+            addressCascadeController = addressCascadeController
+        )
+
+        messageGraph(
+            navigator = appNavigator,
+            messageController = messageController,
+            sessionState = sessionState
+        )
+
+        retailGraph(
+            navigator = appNavigator,
+            categoryController = com.travelgirls.android.Application.Areas.b2c.Controllers.CategoryController(
+                executeService = executeService,
+                productCategoryRepository = productCategoryRepository
+            ),
+            homeController = retailHomeController,
+            campaignController = campaignController,
+            dealsOfTheDayController = dealsOfTheDayController,
+            productController = productController,
+            productReviewController = productReviewController,
+            productQuestionController = productQuestionController,
+            storeController = storeController,
+            accountController = accountController,
+            basketController = basketController,
+            sessionState = sessionState
+        )
+
+        wholesaleGraph(
+            navigator = appNavigator,
+            sessionState = sessionState,
+            categoryController = com.travelgirls.android.Application.Areas.b2b.Controllers.CategoryController(
+                executeService = executeService,
+                productCategoryRepository = productCategoryRepository
+            ),
+            homeController = wholesaleHomeController,
+            productController = wholesaleProductController,
+            rfqController = rfqController,
+            messageController = messageController,
+            wholesaleBuyerRequestController = wholesaleBuyerRequestController
+        )
+
+        companyGraph(
+            navigator = appNavigator
+        )
+
+        orderGraph(
+            navigator = appNavigator,
+            memberId = sessionState.MemberId,
+            languageId = sessionState.Language.Id
+        )
+
+        accountGraph(
+            navigator = appNavigator,
+            sessionState = sessionState,
+            logonController = logonController,
+            accountController = accountController,
+            basketController = basketController,
+            addressCascadeController = addressCascadeController
+        )
+
+        profileGraph(
+            navigator = appNavigator,
+            sessionState = sessionState,
+            profileController = profileController,
+            addressCascadeController = addressCascadeController
+        )
+
+        settingsGraph(
+            navigator = appNavigator,
+            sessionState = sessionState,
+            userSessionManager = userSessionManager,
+            accountController = accountController,
+            settingsController = settingsController
+        )
+    }
+
+    if (showBuyerModeSheet) {
+        BuyerModeSheet(
+            currentMode = currentBuyerMode,
+            onDismissRequest = {
+                showBuyerModeSheet = false
+            },
+            onRetailClick = {
+                appNavigator.navigateToRetailHome()
+            },
+            onWholesaleClick = {
+                appNavigator.navigateToWholesaleHome()
+            },
+            onRfqClick = {
+                appNavigator.navigateToWholesaleRfqCreate()
+            }
+        )
+    }
+}

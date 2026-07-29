@@ -1,0 +1,41 @@
+package com.travelgirls.android.businesslayer.Core.Interface
+
+import com.travelgirls.android.businesslayer.Core.DTO.B2CProductDataDTO
+import com.travelgirls.android.businesslayer.Core.DTO.B2CProductFilterDTO
+import com.travelgirls.android.businesslayer.Core.DTO.ProductDTO
+import com.travelgirls.android.businesslayer.Core.DTO.ProductVariantDTO
+import com.travelgirls.android.businesslayer.Core.Model.UpdateModels.ProductUpdateModel
+import com.travelgirls.android.businesslayer.Core.Util.Result
+
+interface IProductRepository {
+
+    suspend fun GetProductDataAsync(
+        filters: B2CProductFilterDTO,
+        page: Int = 1,
+        pageSize: Int = 50
+    ): Result<B2CProductDataDTO>
+
+    suspend fun GetProductByIdAsync(
+        productId: Int
+    ): Result<ProductUpdateModel?>
+
+    suspend fun GetProductByIdExtendedAsync(
+        languageId: Int,
+        storeId: Int,
+        productId: Int,
+        variantId: Int = 0
+    ): Result<ProductDTO?>
+
+    suspend fun GetStoreProductDataAsync(
+        storeId: Int,
+        filters: B2CProductFilterDTO,
+        page: Int = 1,
+        pageSize: Int = 50
+    ): Result<B2CProductDataDTO>
+
+    suspend fun GetOtherStorePrices(
+        languageId: Int,
+        productId: Int,
+        variantId: Int
+    ): Result<List<ProductVariantDTO>>
+}

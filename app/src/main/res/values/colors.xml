@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="bb_splash_background">#030507</color>
+    <color name="bb_splash_accent">#FED700</color>
+    <color name="bb_splash_icon">#030507</color>
+
+</resources>

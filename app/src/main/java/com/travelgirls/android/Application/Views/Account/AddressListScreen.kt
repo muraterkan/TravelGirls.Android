@@ -1,0 +1,425 @@
+package com.travelgirls.android.Application.Views.Account
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddLocationAlt
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.travelgirls.android.Application.Views.Shared.Components.BbInnerPageHeader
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButton
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButtonSize
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButtonVariant
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbCard
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbCardPadding
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbCardVariant
+import com.travelgirls.android.Application.wwwroot.DesignTokens.BBColors
+import com.travelgirls.android.Application.wwwroot.DesignTokens.BBIcon
+import com.travelgirls.android.Application.wwwroot.DesignTokens.BBRadius
+import com.travelgirls.android.Application.wwwroot.DesignTokens.BBSpacing
+import com.travelgirls.android.Application.wwwroot.DesignTokens.BbTypography
+import com.travelgirls.android.businesslayer.Core.DTO.MemberAddressDTO
+
+@Composable
+fun AddressListScreen(
+    addresses: List<MemberAddressDTO>,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    deletingAddressId: Int? = null,
+    onBackClick: () -> Unit = {},
+    onCreateAddressClick: () -> Unit = {},
+    onEditAddressClick: (String) -> Unit = {},
+    onDeleteAddressClick: (Int) -> Unit = {},
+    onRetryClick: () -> Unit = {}
+) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            BbInnerPageHeader(
+                title = "Adreslerim",
+                onBackClick = onBackClick,
+                actionIcon = Icons.Outlined.AddLocationAlt,
+                actionContentDescription = "Yeni Adres Ekle",
+                onActionClick = onCreateAddressClick
+            )
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(
+                start = BBSpacing.PageHorizontal,
+                top = BBSpacing.PageTopCompact,
+                end = BBSpacing.PageHorizontal,
+                bottom = BBSpacing.PageBottom
+            ),
+            verticalArrangement = Arrangement.spacedBy(BBSpacing.CardGap)
+        ) {
+            if (isLoading && addresses.isEmpty()) {
+                item {
+                    AddressLoadingState()
+                }
+
+                return@LazyColumn
+            }
+
+            if (!errorMessage.isNullOrBlank() && addresses.isEmpty()) {
+                item {
+                    AddressErrorState(
+                        message = errorMessage,
+                        onRetryClick = onRetryClick
+                    )
+                }
+
+                return@LazyColumn
+            }
+
+            if (addresses.isEmpty()) {
+                item {
+                    AddressEmptyState(
+                        onCreateAddressClick = onCreateAddressClick
+                    )
+                }
+
+                return@LazyColumn
+            }
+
+            items(
+                items = addresses,
+                key = { address -> address.MemberAddressId }
+            ) { address ->
+                AddressCard(
+                    address = address,
+                    isDeleting = deletingAddressId == address.MemberAddressId,
+                    onEditAddressClick = onEditAddressClick,
+                    onDeleteAddressClick = onDeleteAddressClick
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddressCard(
+    address: MemberAddressDTO,
+    isDeleting: Boolean,
+    onEditAddressClick: (String) -> Unit,
+    onDeleteAddressClick: (Int) -> Unit
+) {
+    BbCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = BbCardVariant.Outlined,
+        padding = BbCardPadding.None
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface)
+        ) {
+            AddressCardHeader(address = address)
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(BBSpacing.CardPadding),
+                verticalArrangement = Arrangement.spacedBy(BBSpacing.Space3)
+            ) {
+                AddressInfoRow(
+                    icon = Icons.Outlined.Person,
+                    title = "Alıcı",
+                    value = "${address.Name} ${address.Surname}".trim()
+                )
+
+                AddressInfoRow(
+                    icon = Icons.Outlined.LocationOn,
+                    title = "Adres",
+                    value = address.Address
+                )
+
+                if (address.Phone.isNotBlank()) {
+                    AddressInfoRow(
+                        icon = Icons.Outlined.Person,
+                        title = "Telefon",
+                        value = address.Phone
+                    )
+                }
+
+                if (address.IsDefault) {
+                    AddressDefaultBadge()
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(BBSpacing.Space2)
+                ) {
+                    BbButton(
+                        text = "Düzenle",
+                        onClick = {
+                            onEditAddressClick(address.AddressKey)
+                        },
+                        modifier = Modifier.weight(1f),
+                        variant = BbButtonVariant.Primary,
+                        size = BbButtonSize.Medium,
+                        enabled = !isDeleting,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Edit,
+                                contentDescription = null,
+                                modifier = Modifier.size(BBIcon.ButtonIcon)
+                            )
+                        }
+                    )
+
+                    BbButton(
+                        text = "Sil",
+                        onClick = {
+                            onDeleteAddressClick(address.MemberAddressId)
+                        },
+                        modifier = Modifier.weight(1f),
+                        variant = BbButtonVariant.Outline,
+                        size = BbButtonSize.Medium,
+                        enabled = !isDeleting,
+                        isLoading = isDeleting,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Delete,
+                                contentDescription = null,
+                                modifier = Modifier.size(BBIcon.ButtonIcon)
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddressCardHeader(address: MemberAddressDTO) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = BBRadius.LgShape
+            )
+            .padding(BBSpacing.CardPaddingCompact),
+        horizontalArrangement = Arrangement.spacedBy(BBSpacing.Space3),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(BBIcon.BoxMd)
+                .background(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = BBRadius.MdShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Home,
+                contentDescription = null,
+                tint = BBColors.Yellow.Yellow800,
+                modifier = Modifier.size(BBIcon.Section)
+            )
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(BBSpacing.Space1)
+        ) {
+            Text(
+                text = address.AddressTitle.ifBlank { "Adres" },
+                style = BbTypography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            if (address.PostCode.isNotBlank()) {
+                Text(
+                    text = "Posta Kodu: ${address.PostCode}",
+                    style = BbTypography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddressInfoRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    value: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(BBSpacing.Space3),
+        verticalAlignment = Alignment.Top
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(BBIcon.SizeMd)
+        )
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(BBSpacing.Space1)
+        ) {
+            Text(
+                text = title,
+                style = BbTypography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Text(
+                text = value.ifBlank { "-" },
+                style = BbTypography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddressDefaultBadge() {
+    Box(
+        modifier = Modifier
+            .background(
+                color = BBColors.Green.Green50,
+                shape = BBRadius.PillShape
+            )
+            .padding(
+                horizontal = BBSpacing.Space3,
+                vertical = BBSpacing.Space1
+            )
+    ) {
+        Text(
+            text = "Varsayılan Adres",
+            style = BbTypography.labelSmall,
+            color = BBColors.Green.Green700
+        )
+    }
+}
+
+@Composable
+private fun AddressLoadingState() {
+    BbCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = BbCardVariant.Outlined,
+        padding = BbCardPadding.Medium
+    ) {
+        Text(
+            text = "Adresler yükleniyor...",
+            style = BbTypography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun AddressErrorState(
+    message: String,
+    onRetryClick: () -> Unit
+) {
+    BbCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = BbCardVariant.Outlined,
+        padding = BbCardPadding.Medium
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(BBSpacing.Space3)
+        ) {
+            Text(
+                text = message,
+                style = BbTypography.bodySmall,
+                color = BBColors.Red.Red600
+            )
+
+            BbButton(
+                text = "Tekrar Dene",
+                onClick = onRetryClick,
+                modifier = Modifier.fillMaxWidth(),
+                variant = BbButtonVariant.Outline,
+                size = BbButtonSize.Medium
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddressEmptyState(
+    onCreateAddressClick: () -> Unit
+) {
+    BbCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = BbCardVariant.Outlined,
+        padding = BbCardPadding.Medium
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(BBSpacing.Space3)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(BBIcon.BoxLg)
+                    .background(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = BBRadius.LgShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Home,
+                    contentDescription = null,
+                    tint = BBColors.Yellow.Yellow800,
+                    modifier = Modifier.size(BBIcon.Section)
+                )
+            }
+
+            Text(
+                text = "Kayıt Bulunamadı",
+                style = BbTypography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Text(
+                text = "Henüz kayıtlı adresiniz bulunmuyor. Teslimat ve fatura süreçleri için yeni adres ekleyebilirsiniz.",
+                style = BbTypography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            BbButton(
+                text = "Yeni Adres Ekle",
+                onClick = onCreateAddressClick,
+                variant = BbButtonVariant.Primary,
+                size = BbButtonSize.Medium
+            )
+        }
+    }
+}

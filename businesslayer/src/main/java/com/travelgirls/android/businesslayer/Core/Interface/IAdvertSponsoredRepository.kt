@@ -1,0 +1,38 @@
+package com.travelgirls.android.businesslayer.Core.Interface
+
+import com.travelgirls.android.businesslayer.Core.DTO.AdvertSponsoredDTO
+import com.travelgirls.android.businesslayer.Core.Model.InsertModels.AdvertSponsoredInsertModel
+import com.travelgirls.android.businesslayer.Core.Model.UpdateModels.AdvertSponsoredUpdateModel
+import com.travelgirls.android.businesslayer.Core.Util.Result
+
+interface IAdvertSponsoredRepository {
+
+    suspend fun GetAdvertSponsoredListAsync():
+            Result<List<AdvertSponsoredDTO>>
+
+    suspend fun GetAdvertSponsoredByIdAsync(
+        advertSponsoredId: Int
+    ): Result<AdvertSponsoredUpdateModel?>
+
+    suspend fun GetAdvertSponsoredByIdExtendedAsync(
+        advertSponsoredId: Int
+    ): Result<AdvertSponsoredDTO?>
+
+    suspend fun GetSponsoredAdvertsAsync(
+        languageId: Int,
+        productCategoryId: Int,
+        count: Int = 8
+    ): Result<List<AdvertSponsoredDTO>>
+
+    suspend fun InsertAsync(
+        model: AdvertSponsoredInsertModel
+    ): Result<Unit>
+
+    suspend fun UpdateAsync(
+        model: AdvertSponsoredUpdateModel
+    ): Result<Unit>
+
+    suspend fun DeleteAsync(
+        advertSponsoredId: Int
+    ): Result<Unit>
+}

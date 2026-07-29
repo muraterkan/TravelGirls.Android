@@ -1,0 +1,141 @@
+package com.travelgirls.android.Application.Areas.b2b.Controllers
+
+import androidx.lifecycle.viewModelScope
+import com.travelgirls.android.businesslayer.Core.DTO.ProductCategoryDTO
+import com.travelgirls.android.businesslayer.Core.Interface.IProductCategoryRepository
+import com.travelgirls.android.businesslayer.Core.Util.Execute.IExecuteService
+import com.travelgirls.android.businesslayer.Core.Util.Result
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class CategoryControllerState(
+    val IsLoading: Boolean = false,
+    val CurrentAction: String? = null,
+    val ErrorMessage: String? = null,
+    val CategoryResult: Result<ProductCategoryDTO?>? = null,
+    val CategoryListResult: Result<List<ProductCategoryDTO>>? = null,
+    val ChildCategoryListResult: Result<List<ProductCategoryDTO>>? = null
+) {
+    val Category: ProductCategoryDTO?
+        get() = CategoryResult?.Data
+
+    val Categories: List<ProductCategoryDTO>
+        get() = CategoryListResult?.Data.orEmpty()
+
+    val ChildCategories: List<ProductCategoryDTO>
+        get() = ChildCategoryListResult?.Data.orEmpty()
+}
+
+class CategoryController(
+    private val executeService: IExecuteService,
+    private val productCategoryRepository: IProductCategoryRepository
+) : BaseController() {
+
+    private val _state = MutableStateFlow(CategoryControllerState())
+    val State: StateFlow<CategoryControllerState> = _state.asStateFlow()
+
+    fun LoadHome(languageId: Int, count: Int = 30000) {
+        if (languageId <= 0) {
+            SetError("Dil bilgisi bulunamadı.")
+            return
+        }
+
+        viewModelScope.launch {
+            Start("LoadHome")
+
+            val response = executeService.GetAsync(
+                cacheKey = "b2b.Category.LoadHome.languageId=$languageId.count=$count"
+            ) {
+                productCategoryRepository.GetProductCategoryListAsync(
+                    languageId = languageId,
+                    count = count
+                )
+            }
+
+            _state.update {
+                it.copy(
+                    IsLoading = false,
+                    CurrentAction = null,
+                    CategoryListResult = response,
+                    ErrorMessage = response.takeIf { result -> !result.Success }?.Message
+                )
+            }
+        }
+    }
+
+    fun LoadDetail(languageId: Int, productCategoryId: Int) {
+        if (languageId <= 0) {
+            SetError("Dil bilgisi bulunamadı.")
+            return
+        }
+
+        if (productCategoryId <= 0) {
+            SetError("Kategori bilgisi bulunamadı.")
+            return
+        }
+
+        viewModelScope.launch {
+            Start("LoadDetail")
+
+            val category = executeService.GetAsync(
+                cacheKey = "b2b.Category.Detail.languageId=$languageId.productCategoryId=$productCategoryId"
+            ) {
+                productCategoryRepository.GetProductCategoryByIdExtendedAsync(
+                    languageId = languageId,
+                    productCategoryId = productCategoryId
+                )
+            }
+
+            val childCategories = executeService.GetAsync(
+                cacheKey = "b2b.Category.ChildCategories.languageId=$languageId.productCategoryId=$productCategoryId"
+            ) {
+                productCategoryRepository.GetProductChildCategoriesAsync(
+                    languageId = languageId,
+                    productCategoryId = productCategoryId
+                )
+            }
+
+            _state.update {
+                it.copy(
+                    IsLoading = false,
+                    CurrentAction = null,
+                    CategoryResult = category,
+                    ChildCategoryListResult = childCategories,
+                    ErrorMessage = listOfNotNull(
+                        category.takeIf { result -> !result.Success }?.Message,
+                        childCategories.takeIf { result -> !result.Success }?.Message
+                    ).firstOrNull()
+                )
+            }
+        }
+    }
+
+    fun Clear() {
+        _state.update {
+            CategoryControllerState()
+        }
+    }
+
+    private fun Start(action: String) {
+        _state.update {
+            it.copy(
+                IsLoading = true,
+                CurrentAction = action,
+                ErrorMessage = null
+            )
+        }
+    }
+
+    private fun SetError(message: String) {
+        _state.update {
+            it.copy(
+                IsLoading = false,
+                CurrentAction = null,
+                ErrorMessage = message
+            )
+        }
+    }
+}

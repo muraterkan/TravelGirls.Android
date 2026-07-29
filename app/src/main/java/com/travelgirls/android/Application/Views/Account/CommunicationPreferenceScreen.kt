@@ -1,0 +1,215 @@
+package com.travelgirls.android.Application.Views.Account
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.travelgirls.android.Application.Views.Shared.Components.BbInnerPageHeader
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbCard
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbCardPadding
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbCardVariant
+import com.travelgirls.android.Application.wwwroot.DesignTokens.BBSpacing
+import com.travelgirls.android.businesslayer.Core.DTO.MemberPreferenceDTO
+
+@Composable
+fun CommunicationPreferenceScreen(
+    preferences: List<MemberPreferenceDTO>,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onBackClick: () -> Unit = {},
+    onPreferenceChanged: (MemberPreferenceDTO, Boolean) -> Unit = { _, _ -> },
+    onRetryClick: () -> Unit = {}
+) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            BbInnerPageHeader(
+                title = "Bildirim ve İzinler",
+                onBackClick = onBackClick
+            )
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(
+                start = BBSpacing.PageHorizontal,
+                top = BBSpacing.PageTopCompact,
+                end = BBSpacing.PageHorizontal,
+                bottom = BBSpacing.PageBottom
+            ),
+            verticalArrangement = Arrangement.spacedBy(BBSpacing.CardGap)
+        ) {
+            item {
+                BbCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = BbCardVariant.Outlined,
+                    padding = BbCardPadding.Medium
+                ) {
+                    Text(
+                        text = "E-posta, SMS ve telefon iletişim tercihlerinizi buradan yönetebilirsiniz.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            when {
+                isLoading && preferences.isEmpty() -> {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(BBSpacing.Space6),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                }
+
+                !errorMessage.isNullOrBlank() && preferences.isEmpty() -> {
+                    item {
+                        BbCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            variant = BbCardVariant.Outlined,
+                            padding = BbCardPadding.Medium,
+                            onClick = onRetryClick
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(BBSpacing.Space2)
+                            ) {
+                                Text(
+                                    text = "Tercihler yüklenemedi",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+
+                                Text(
+                                    text = errorMessage,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+
+                                Text(
+                                    text = "Tekrar denemek için dokunun.",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+
+                preferences.isEmpty() -> {
+                    item {
+                        BbCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            variant = BbCardVariant.Outlined,
+                            padding = BbCardPadding.Medium
+                        ) {
+                            Text(
+                                text = "Tanımlı iletişim tercihi bulunamadı.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                else -> {
+                    items(
+                        items = preferences,
+                        key = { preference ->
+                            preference.PreferenceTypeId
+                        }
+                    ) { preference ->
+                        CommunicationPreferenceRow(
+                            preference = preference,
+                            enabled = !isLoading,
+                            onCheckedChange = { checked ->
+                                onPreferenceChanged(preference, checked)
+                            }
+                        )
+                    }
+                }
+            }
+
+            if (!errorMessage.isNullOrBlank() && preferences.isNotEmpty()) {
+                item {
+                    Text(
+                        text = errorMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CommunicationPreferenceRow(
+    preference: MemberPreferenceDTO,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    BbCard(
+        modifier = Modifier.fillMaxWidth(),
+        variant = BbCardVariant.Outlined,
+        padding = BbCardPadding.Medium
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(BBSpacing.Space4),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(BBSpacing.Space1)
+            ) {
+                Text(
+                    text = preference.PreferenceName.ifBlank {
+                        "İletişim tercihi"
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                preference.PreferenceDescription
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { description ->
+                        Text(
+                            text = description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+            }
+
+            Switch(
+                checked = preference.PreferenceValue,
+                onCheckedChange = onCheckedChange,
+                enabled = enabled
+            )
+        }
+    }
+}

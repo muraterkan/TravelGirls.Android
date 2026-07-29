@@ -1,0 +1,219 @@
+package com.travelgirls.android.Application.Views.Logon
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.layout.width
+import com.travelgirls.android.Application.Views.Shared.LogonPublicFieldLabel
+import com.travelgirls.android.Application.Views.Shared.LogonPublicPageTitle
+import com.travelgirls.android.Application.Views.Shared.LogonPublicRegisterLegalFooter
+import com.travelgirls.android.Application.Views.Shared.LogonPublicScaffold
+import com.travelgirls.android.Application.Views.Shared.LogonPublicTextField
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButton
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButtonSize
+import com.travelgirls.android.Application.wwwroot.DesignObjects.BbButtonVariant
+import com.travelgirls.android.Application.wwwroot.DesignTokens.BBSpacing
+import com.travelgirls.android.Application.wwwroot.Theme.BbTheme
+
+@Composable
+fun FirstDoorScreen(
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onContinueClick: (email: String) -> Unit = {},
+    onInputChanged: () -> Unit = {},
+    onBackToLogonClick: () -> Unit = {},
+    onLanguageClick: () -> Unit = {}
+) {
+    var email by remember {
+        mutableStateOf("")
+    }
+
+    LogonPublicScaffold(
+        onLanguageSelected = {
+            onLanguageClick()
+        },
+        footer = {
+            LogonPublicRegisterLegalFooter()
+        }
+    ) {
+        LogonPublicPageTitle(
+            eyebrow = "Yeni Üyelik",
+            title = "E-posta Adresinizi Girin",
+            description = "Kayıt işlemini başlatmak için e-posta adresinize bir doğrulama bağlantısı göndereceğiz."
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space8
+                )
+        )
+
+        LogonPublicFieldLabel(
+            text = "E-posta"
+        )
+
+        Spacer(
+            modifier =
+                Modifier.width(
+                    BBSpacing.Space2
+                )
+        )
+
+        LogonPublicTextField(
+            value = email,
+            onValueChange = {
+                email = it
+                onInputChanged()
+            },
+            placeholder = "E-posta adresiniz",
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType =
+                        KeyboardType.Email
+                )
+        )
+
+        if (!errorMessage.isNullOrBlank()) {
+            Spacer(
+                modifier =
+                    Modifier.height(
+                        BBSpacing.Space3
+                    )
+            )
+
+            Text(
+                text = errorMessage,
+                style =
+                    MaterialTheme.typography.bodySmall,
+                color =
+                    MaterialTheme.colorScheme.error
+            )
+        }
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space7
+                )
+        )
+
+        BbButton(
+            modifier =
+                Modifier.fillMaxWidth(),
+            text =
+                if (isLoading) {
+                    "Gönderiliyor"
+                } else {
+                    "Doğrulama Bağlantısı Gönder"
+                },
+            onClick = {
+                if (!isLoading) {
+                    onContinueClick(
+                        email
+                    )
+                }
+            },
+            variant =
+                BbButtonVariant.Primary,
+            size =
+                BbButtonSize.Large
+        )
+
+        if (isLoading) {
+            Spacer(
+                modifier =
+                    Modifier.height(
+                        BBSpacing.Space4
+                    )
+            )
+
+            Row(
+                modifier =
+                    Modifier.fillMaxWidth(),
+                verticalAlignment =
+                    Alignment.CenterVertically
+            ) {
+                CircularProgressIndicator()
+
+                Spacer(
+                    modifier =
+                        Modifier.width(
+                            BBSpacing.Space2
+                        )
+                )
+
+                Text(
+                    text = "Doğrulama e-postası hazırlanıyor.",
+                    style =
+                        MaterialTheme.typography.bodySmall,
+                    color =
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Spacer(
+            modifier =
+                Modifier.height(
+                    BBSpacing.Space5
+                )
+        )
+
+        Row(
+            modifier =
+                Modifier.fillMaxWidth(),
+            verticalAlignment =
+                Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Zaten hesabınız var mı?",
+                style =
+                    MaterialTheme.typography.bodySmall,
+                color =
+                    MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            TextButton(
+                onClick =
+                    onBackToLogonClick
+            ) {
+                Text(
+                    text = "Giriş Yap",
+                    style =
+                        MaterialTheme.typography.labelLarge,
+                    fontWeight =
+                        FontWeight.Bold,
+                    color =
+                        MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+@Preview(
+    showBackground = true
+)
+@Composable
+private fun FirstDoorScreenPreview() {
+    BbTheme {
+        FirstDoorScreen()
+    }
+}
