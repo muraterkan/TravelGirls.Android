@@ -1,5 +1,7 @@
 package com.travelgirls.android.Application.Views.Logon
 
+import androidx.compose.foundation.layout.Column
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -310,29 +312,26 @@ fun LoginScreen(
             )
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement =
-                Arrangement.spacedBy(
-                    BBSpacing.Space3
-                )
-        ) {
-            SocialLoginButton(
-                modifier = Modifier.weight(1f),
-                label = "Google",
-                iconResId = R.drawable.ic_google,
-                isLoading = isLoading,
-                onClick = onGoogleClick
-            )
+		Column(
+			modifier = Modifier.fillMaxWidth(),
+			verticalArrangement = Arrangement.spacedBy(BBSpacing.Space3)
+		) {
+			SocialLoginButton(
+				modifier = Modifier.fillMaxWidth(),
+				label = "Google ile devam et",
+				iconResId = R.drawable.ic_google,
+				isLoading = isLoading,
+				onClick = onGoogleClick
+			)
 
-            SocialLoginButton(
-                modifier = Modifier.weight(1f),
-                label = "Facebook",
-                iconResId = R.drawable.ic_facebook,
-                isLoading = isLoading,
-                onClick = onFacebookClick
-            )
-        }
+			SocialLoginButton(
+				modifier = Modifier.fillMaxWidth(),
+				label = "Facebook ile devam et",
+				iconResId = R.drawable.ic_facebook,
+				isLoading = isLoading,
+				onClick = onFacebookClick
+			)
+		}
     }
 }
 

@@ -15,8 +15,8 @@ android {
         applicationId = "com.travelgirls.android"
         minSdk = 34
         targetSdk = 36
-        versionCode = 10620
-        versionName = "1.6.20"
+        versionCode = 10621
+        versionName = "1.6.21"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
